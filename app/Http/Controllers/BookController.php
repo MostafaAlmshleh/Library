@@ -19,20 +19,17 @@ class BookController extends Controller
         return ResponseHelper::success(' جميع الكتب', $book);
     }
 
-
-
     /**
      * Store a newly created resource in storage.
      */
     public function store(StoreBookRequest $request)
     {
-        //  return $request->all();
         $book = Book::create($request->all());
 
-        if ($request->hasFile('cover')){
+        if ($request->hasFile('cover')) {
             $file = $request->file('cover');
             $filename = "$request->ISBN." . $file->extension();
-            Storage::putFileAs('book-images', $file ,$filename );
+            Storage::putFileAs('book-images', $file, $filename);
             $book->cover = $filename;
             $book->save();
         }
@@ -47,15 +44,22 @@ class BookController extends Controller
         //
     }
 
-
     /**
      * Update the specified resource in storage.
      */
     public function update(UpdateBookRequest $request, Book $book)
     {
         $book->update($request->all());
-        return ResponseHelper::success("تمت تعديل الكتاب", $book);
 
+        if ($request->hasFile('cover')) {
+            $file = $request->file('cover');
+            $filename = "$request->ISBN." . $file->extension();
+            Storage::putFileAs('book-images', $file, $filename);
+            $book->cover = $filename;
+            $book->save();
+        }
+
+        return ResponseHelper::success("تمت تعديل الكتاب", $book);
     }
 
     /**
@@ -67,3 +71,5 @@ class BookController extends Controller
         return ResponseHelper::success("تمت حذف الكتاب", $book);
     }
 }
+
+
